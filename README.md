@@ -1,15 +1,23 @@
 # chingchiehwang-arcade-api
 
-Hono + MongoDB backend for Battleship. Logged-in requests send `Authorization: Bearer <token>`. Errors return `{ "error": "message" }`.
+Hono + MongoDB API for the arcade: accounts, Battleship, and rooms for The Mind.
 
-| Method | Endpoint | Description | Body | Success | Errors |
-|---|---|---|---|---|---|
-| POST | `/api/auth/signup` | Create an account | `{ email, password }` | 201 `{ user, token }` | 400, 409 |
-| POST | `/api/auth/login` | Log in | `{ email, password }` | 200 `{ user, token }` | 400, 401 |
-| POST | `/api/auth/logout` | Log out | | 200 | 401 |
-| GET | `/api/auth/me` | Current user | | 200 `{ user }` | 401 |
-| GET | `/api/games` | Waiting games and my games | | 200 `{ waiting, mine }` | |
-| POST | `/api/games` | Create a game | | 201 `{ game }` | 401 |
-| GET | `/api/games/:id` | One game, opponent's unsunk ships hidden | | 200 `{ game }` | 400, 401, 403, 404 |
-| POST | `/api/games/:id/players` | Join a waiting game | | 201 `{ game }` | 400, 401, 404, 409 |
-| POST | `/api/games/:id/shots` | Fire at the opponent's grid | `{ x, y }` | 201 `{ result }` | 400, 401, 403, 404, 409 |
+## Run locally
+
+Create `.env` with `MONGODB_URI`, `DB_NAME`, `TICKET_SECRET` and `SERVICE_SECRET` (shared with the realtime service), then:
+
+```sh
+npm install
+npm run dev   # http://localhost:3000
+```
+
+## Endpoints
+
+| Endpoint | Description |
+|---|---|
+| `POST /api/auth/signup`, `/login`, `/logout`, `GET /api/auth/me` | Password accounts |
+| `POST /api/tickets` | 30-second socket ticket for the realtime service |
+| `POST /api/rooms`, `GET /api/rooms/:id` | Rooms for The Mind |
+| `/internal/rooms/:id`, `/start`, `/finish` | Realtime service only (`Secret` header) |
+| `/api/games...` | Battleship |
+

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { zValidator } from '@hono/zod-validator';
 import { users, sessions } from './db.js';
 
@@ -31,4 +32,19 @@ export function validate(target, schema) {
       return c.json({ error: result.error.issues[0].message }, 400);
     }
   });
+}
+
+function sameSecret(given, expected) {
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export async function requireService(c, next) {
+  const expected = process.env.SERVICE_SECRET;
+  const given = c.req.header('Secret') || '';
+  if (!expected || !sameSecret(given, expected)) {
+    return c.json({ error: 'Not allowed' }, 401);
+  }
+  await next();
 }

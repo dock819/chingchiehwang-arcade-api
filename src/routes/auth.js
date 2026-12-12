@@ -26,7 +26,7 @@ async function createSession(userId) {
   return token;
 }
 
-function publicUser(user) {
+export function publicUser(user) {
   return { id: user._id.toString(), email: user.email };
 }
 
